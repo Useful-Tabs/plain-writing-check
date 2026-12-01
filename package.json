@@ -1,0 +1,32 @@
+{
+  "name": "@usefultabs/plain-writing-check",
+  "version": "0.1.0",
+  "description": "Flag the mechanical tells of machine-written text in a draft. It points them out and never rewrites anything.",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "bin": {
+    "plain-writing-check": "./bin/plain-writing-check.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "bin"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Useful-Tabs/plain-writing-check.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -1,0 +1,26 @@
+# Publishes to npm with trusted publishing and provenance: no token is stored anywhere.
+# A maintainer pushes the source and drafts a GitHub release; publishing that draft starts this run,
+# which then waits in the `release` environment for the owner's approval.
+# The first version is published by hand (npm needs the package to exist); see README.md.
+name: release
+on:
+  release:
+    types: [published]
+permissions: {}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+      - run: node --test
+      - run: npm publish
