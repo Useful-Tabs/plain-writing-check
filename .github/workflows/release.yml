@@ -1,6 +1,8 @@
 # Publishes to npm with trusted publishing and provenance: no token is stored anywhere.
-# A maintainer pushes the source and drafts a GitHub release; publishing that draft starts this run,
-# which then waits in the `release` environment for the owner's approval.
+# A maintainer pushes the source and drafts a GitHub release; publishing that draft starts this run.
+# `check` needs no approval: it refuses a tag that does not match package.json, and skips a version
+# npm already has (so recording an existing version as a GitHub release publishes nothing).
+# `publish` then waits in the `release` environment for the owner's approval.
 # The first version is published by hand (npm needs the package to exist); see README.md.
 name: release
 on:
@@ -8,7 +10,35 @@ on:
     types: [published]
 permissions: {}
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::release tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already on npm: nothing to publish"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
   publish:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions:
