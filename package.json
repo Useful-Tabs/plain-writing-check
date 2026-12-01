@@ -5,7 +5,7 @@
   "type": "module",
   "exports": "./src/index.mjs",
   "bin": {
-    "plain-writing-check": "./bin/plain-writing-check.mjs"
+    "plain-writing-check": "bin/plain-writing-check.mjs"
   },
   "files": [
     "src",
